@@ -10,17 +10,26 @@
 
 body{
     margin:0;
-    background:#0f172a;
+    background:#08142f;
     color:white;
     font-family:sans-serif;
 }
 
 .header{
-    background:#1e293b;
+    background:#162440;
     text-align:center;
-    padding:20px;
-    font-size:40px;
-    font-weight:bold;
+    padding:25px;
+}
+
+.header h1{
+    margin:0;
+    font-size:60px;
+}
+
+.header h2{
+    margin:10px 0 0;
+    font-size:30px;
+    font-weight:normal;
 }
 
 .grid{
@@ -31,18 +40,54 @@ body{
 }
 
 .card{
-    background:#334155;
+    background:#31425f;
     border-radius:20px;
-    padding:20px;
+    padding:25px;
 }
 
-.title{
-    font-size:24px;
-    margin-bottom:15px;
+.label{
+    font-size:30px;
 }
 
 .value{
-    font-size:50px;
+    font-size:64px;
+    font-weight:bold;
+    margin-top:15px;
+}
+
+.notice{
+    margin:20px;
+    background:#1f2f4a;
+    border-radius:20px;
+    padding:25px;
+}
+
+.notice h3{
+    margin-top:0;
+    font-size:36px;
+}
+
+.noticeText{
+    font-size:40px;
+    color:#ffd700;
+}
+
+.footer{
+    padding:20px;
+}
+
+.forecast{
+    display:flex;
+    justify-content:space-around;
+    text-align:center;
+}
+
+.day{
+    font-size:24px;
+}
+
+.temp{
+    font-size:32px;
     font-weight:bold;
 }
 
@@ -53,66 +98,35 @@ body{
 <body>
 
 <div class="header">
-現場情報ダッシュボード
+    <h1>九州支店 土木部</h1>
+    <h2>現場情報ダッシュボード</h2>
 </div>
 
 <div class="grid">
 
-<div class="card">
-<div class="title">現在時刻</div>
-<div class="value" id="clock"></div>
-</div>
+    <div class="card">
+        <div class="label">現在時刻</div>
+        <div class="value" id="clock">--</div>
+    </div>
 
-<div class="card">
-<div class="title">現在気温</div>
-<div class="value" id="temp">取得中...</div>
-</div>
+    <div class="card">
+        <div class="label">気温</div>
+        <div class="value" id="temp">--℃</div>
+    </div>
 
-<div class="card">
-<div class="title">風速</div>
-<div class="value" id="wind">取得中...</div>
-</div>
+    <div class="card">
+        <div class="label">湿度</div>
+        <div class="value" id="humidity">--%</div>
+    </div>
 
-<div class="card">
-<div class="title">湿度</div>
-<div class="value" id="humidity">取得中...</div>
-</div>
+    <div class="card">
+        <div class="label">風速</div>
+        <div class="value" id="wind">--m/s</div>
+    </div>
 
-</div>
+    <div class="card">
+        <div class="label">WBGT目安</div>
+        <div class="value" id="wbgt">--</div>
+    </div>
 
-<script>
-
-function updateClock(){
-    const now = new Date();
-
-    document.getElementById("clock").textContent =
-    now.toLocaleString("ja-JP");
-}
-
-setInterval(updateClock,1000);
-updateClock();
-
-async function loadWeather(){
-
-const url =
-"https://api.open-meteo.com/v1/forecast?latitude=33.883&longitude=130.875&current=temperature_2m,relative_humidity_2m,wind_speed_10m";
-
-const response = await fetch(url);
-const data = await response.json();
-
-document.getElementById("temp").textContent =
-data.current.temperature_2m + "℃";
-
-document.getElementById("wind").textContent =
-data.current.wind_speed_10m + "m/s";
-
-document.getElementById("humidity").textContent =
-data.current.relative_humidity_2m + "%";
-}
-
-loadWeather();
-
-</script>
-
-</body>
-</html>
+    <div class="card

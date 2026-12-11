@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>現場ダッシュボード</title>
+
+<style>
+body{
+  margin:0;
+  background:#0f172a;
+  color:white;
+  font-family:sans-serif;
+}
+
+.header{
+  background:#1e293b;
+  padding:20px;
+  text-align:center;
+  font-size:40px;
+  font-weight:bold;
+}
+
+.clock{
+  text-align:center;
+  font-size:60px;
+  margin-top:100px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+現場情報ダッシュボード
+</div>
+
+<div class="clock" id="clock"></div>
+
+<script>
+function updateClock(){
+  const now = new Date();
+  document.getElementById("clock").textContent =
+    now.toLocaleString("ja-JP");
+}
+
+updateClock();
+setInterval(updateClock,1000);
+</script>
+
+</body>
+</html>

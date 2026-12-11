@@ -3,30 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>現場ダッシュボード</title>
+
+<title>現場情報ダッシュボード</title>
 
 <style>
+
 body{
-  margin:0;
-  background:#0f172a;
-  color:white;
-  font-family:sans-serif;
+    margin:0;
+    background:#0f172a;
+    color:white;
+    font-family:sans-serif;
 }
 
 .header{
-  background:#1e293b;
-  padding:20px;
-  text-align:center;
-  font-size:40px;
-  font-weight:bold;
+    background:#1e293b;
+    text-align:center;
+    padding:20px;
+    font-size:40px;
+    font-weight:bold;
 }
 
-.clock{
-  text-align:center;
-  font-size:60px;
-  margin-top:100px;
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    padding:20px;
 }
+
+.card{
+    background:#334155;
+    border-radius:20px;
+    padding:20px;
+}
+
+.title{
+    font-size:24px;
+    margin-bottom:15px;
+}
+
+.value{
+    font-size:50px;
+    font-weight:bold;
+}
+
 </style>
+
 </head>
 
 <body>
@@ -35,17 +56,62 @@ body{
 現場情報ダッシュボード
 </div>
 
-<div class="clock" id="clock"></div>
+<div class="grid">
+
+<div class="card">
+<div class="title">現在時刻</div>
+<div class="value" id="clock"></div>
+</div>
+
+<div class="card">
+<div class="title">現在気温</div>
+<div class="value" id="temp">取得中...</div>
+</div>
+
+<div class="card">
+<div class="title">風速</div>
+<div class="value" id="wind">取得中...</div>
+</div>
+
+<div class="card">
+<div class="title">湿度</div>
+<div class="value" id="humidity">取得中...</div>
+</div>
+
+</div>
 
 <script>
+
 function updateClock(){
-  const now = new Date();
-  document.getElementById("clock").textContent =
+    const now = new Date();
+
+    document.getElementById("clock").textContent =
     now.toLocaleString("ja-JP");
 }
 
-updateClock();
 setInterval(updateClock,1000);
+updateClock();
+
+async function loadWeather(){
+
+const url =
+"https://api.open-meteo.com/v1/forecast?latitude=33.883&longitude=130.875&current=temperature_2m,relative_humidity_2m,wind_speed_10m";
+
+const response = await fetch(url);
+const data = await response.json();
+
+document.getElementById("temp").textContent =
+data.current.temperature_2m + "℃";
+
+document.getElementById("wind").textContent =
+data.current.wind_speed_10m + "m/s";
+
+document.getElementById("humidity").textContent =
+data.current.relative_humidity_2m + "%";
+}
+
+loadWeather();
+
 </script>
 
 </body>

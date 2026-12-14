@@ -1,0 +1,17 @@
+name: WBGT Data Update
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check workflow
+        run: |
+          echo "WBGT workflow test"
+          echo "GitHub Actions is working"

@@ -7,11 +7,17 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  update-wbgt:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check workflow
-        run: |
-          echo "WBGT workflow test"
-          echo "GitHub Actions is working"
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run WBGT Python script
+        run: python scripts/update_wbgt.py

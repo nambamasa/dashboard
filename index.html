@@ -360,6 +360,101 @@ async function loadWeather(){
 
 loadWeather();
 setInterval(loadWeather,15*60*1000);
+ // WBGT情報の自動読み込み
+async function loadWBGT() {
+  const value = document.getElementById("wbgtValue");
+  const level = document.getElementById("wbgtLevel");
+  const time = document.getElementById("wbgtTime");
+  const card = document.getElementById("wbgtCard");
+
+  try {
+    const response = await fetch(
+      "./wbgt.json?t=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error("WBGTデータ取得失敗");
+    }
+
+    const data = await response.json();
+
+    // 表示を初期化
+    value.textContent = "--";
+    level.textContent = "データ確認中";
+    time.textContent = "観測・予測時刻：--";
+    card.style.borderColor = "#34506d";
+
+    if (data.status === "out_of_season") {
+      level.textContent = "公式WBGT情報の提供期間外";
+      return;
+    }
+
+    if (data.status === "not_configured") {
+      level.textContent = "公式データ取得機能を準備中";
+      return;
+    }
+
+    if (data.status === "ok" &&
+        typeof data.wbgt === "number" &&
+        Number.isFinite(data.wbgt)) {
+
+      // 古いデータを表示しない
+      const observed = Date.parse(data.observation_time);
+      const age = Date.now() - observed;
+
+      if (!Number.isFinite(observed) ||
+          age < -30 * 60 * 1000 ||
+          age > 3 * 60 * 60 * 1000) {
+        level.textContent = "最新のWBGT情報なし";
+        return;
+      }
+
+      const wbgt = data.wbgt;
+      value.textContent = wbgt.toFixed(1) + "℃";
+
+      if (wbgt >= 31) {
+        level.textContent = "危険";
+        card.style.borderColor = "#ff3333";
+      } else if (wbgt >= 28) {
+        level.textContent = "厳重警戒";
+        card.style.borderColor = "#ff9933";
+      } else if (wbgt >= 25) {
+        level.textContent = "警戒";
+        card.style.borderColor = "#ffcc00";
+      } else if (wbgt >= 21) {
+        level.textContent = "注意";
+        card.style.borderColor = "#66cc66";
+      } else {
+        level.textContent = "21℃未満";
+        card.style.borderColor = "#3399ff";
+      }
+
+      time.textContent =
+        "データ時刻：" +
+        new Date(observed).toLocaleString("ja-JP", {
+          timeZone: "Asia/Tokyo"
+        });
+
+      return;
+    }
+
+    level.textContent = "WBGTデータ取得不可";
+
+  } catch (error) {
+    value.textContent = "--";
+    level.textContent = "WBGTデータ取得不可";
+    time.textContent = "観測・予測時刻：--";
+    card.style.borderColor = "#34506d";
+    console.error(error);
+  }
+}
+
+// 初回読み込み
+loadWBGT();
+
+// 15分ごとに更新
+setInterval(loadWBGT, 15 * 60 * 1000);
 </script>
 </body>
 </html>

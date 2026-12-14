@@ -3,130 +3,253 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>現場情報ダッシュボード</title>
-
+<title>建設現場 天気・安全ダッシュボード</title>
 <style>
-
+*{box-sizing:border-box}
 body{
-    margin:0;
-    background:#08142f;
-    color:white;
-    font-family:sans-serif;
+ margin:0;
+ background:#08142f;
+ color:white;
+ font-family:"Meiryo",sans-serif;
 }
-
-.header{
-    background:#162440;
-    text-align:center;
-    padding:25px;
+header{
+ background:#162440;
+ padding:20px 30px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:15px;
 }
-
-.header h1{
-    margin:0;
-    font-size:60px;
-}
-
-.header h2{
-    margin:10px 0 0;
-    font-size:30px;
-    font-weight:normal;
-}
-
+h1{font-size:30px;margin:0}
+#clock{font-size:25px}
+main{padding:20px}
 .grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:20px;
-    padding:20px;
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:15px;
 }
-
 .card{
-    background:#31425f;
-    border-radius:20px;
-    padding:25px;
+ background:#172b4d;
+ border-radius:14px;
+ padding:22px;
+ text-align:center;
 }
-
-.label{
-    font-size:30px;
-}
-
-.value{
-    font-size:64px;
-    font-weight:bold;
-    margin-top:15px;
-}
-
-.notice{
-    margin:20px;
-    background:#1f2f4a;
-    border-radius:20px;
-    padding:25px;
-}
-
-.notice h3{
-    margin-top:0;
-    font-size:36px;
-}
-
-.noticeText{
-    font-size:40px;
-    color:#ffd700;
-}
-
-.footer{
-    padding:20px;
-}
-
+.label{font-size:20px;color:#cbd5e1}
+.value{font-size:42px;font-weight:bold;margin-top:12px}
+.weather{font-size:28px;margin-top:12px}
+.wide{grid-column:span 2}
+.full{grid-column:1/-1}
+h2{margin:0 0 15px;font-size:24px}
 .forecast{
-    display:flex;
-    justify-content:space-around;
-    text-align:center;
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:10px;
 }
-
 .day{
-    font-size:24px;
+ background:#233b60;
+ padding:15px 5px;
+ border-radius:10px;
+ text-align:center;
 }
-
-.temp{
-    font-size:32px;
-    font-weight:bold;
+.day div{margin:8px 0}
+.notice{
+ background:#42351d;
+ padding:18px;
+ border-radius:10px;
+ line-height:1.7;
 }
-
+small{color:#b9c6d9}
+footer{
+ padding:15px 25px;
+ color:#b9c6d9;
+ font-size:14px;
+}
+@media(max-width:800px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .forecast{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .value{font-size:32px}
+}
 </style>
-
 </head>
-
 <body>
 
-<div class="header">
-    <h1>九州支店 土木部</h1>
-    <h2>現場情報ダッシュボード</h2>
-</div>
+<header>
+ <h1>🏗️ 建設現場 天気・安全ダッシュボード</h1>
+ <div id="clock">時刻取得中</div>
+</header>
 
-<div class="grid">
+<main>
+ <div class="grid">
 
-    <div class="card">
-        <div class="label">現在時刻</div>
-        <div class="value" id="clock">--</div>
-    </div>
+  <section class="card wide">
+   <div class="label">現在の天気</div>
+   <div class="weather" id="weather">取得中...</div>
+   <div class="value" id="temp">--℃</div>
+   <div id="location">表示地域：福岡市（仮設定）</div>
+  </section>
 
-    <div class="card">
-        <div class="label">気温</div>
-        <div class="value" id="temp">--℃</div>
-    </div>
+  <section class="card">
+   <div class="label">湿度</div>
+   <div class="value" id="humidity">--%</div>
+  </section>
 
-    <div class="card">
-        <div class="label">湿度</div>
-        <div class="value" id="humidity">--%</div>
-    </div>
+  <section class="card">
+   <div class="label">風速</div>
+   <div class="value" id="wind">-- m/s</div>
+  </section>
 
-    <div class="card">
-        <div class="label">風速</div>
-        <div class="value" id="wind">--m/s</div>
-    </div>
+  <section class="card">
+   <div class="label">今日の最高気温</div>
+   <div class="value" id="max">--℃</div>
+  </section>
 
-    <div class="card">
-        <div class="label">WBGT目安</div>
-        <div class="value" id="wbgt">--</div>
-    </div>
+  <section class="card">
+   <div class="label">今日の最低気温</div>
+   <div class="value" id="min">--℃</div>
+  </section>
 
-    <div class="card
+  <section class="card">
+   <div class="label">今日の最大降水確率</div>
+   <div class="value" id="rain">--%</div>
+  </section>
+
+  <section class="card">
+   <div class="label">WBGT（暑さ指数）</div>
+   <div class="value">準備中</div>
+   <small>推定方法を確認後に追加</small>
+  </section>
+
+  <section class="card full">
+   <h2>📅 7日間の天気予報</h2>
+   <div class="forecast" id="forecast">
+    取得中...
+   </div>
+  </section>
+
+  <section class="card full">
+   <h2>⚠️ 現場安全情報</h2>
+   <div class="notice">
+    ・作業開始前にKY活動を実施しましょう。<br>
+    ・強風、降雨、雷などの気象変化に注意しましょう。<br>
+    ・熱中症対策とこまめな水分補給を徹底しましょう。
+   </div>
+  </section>
+
+ </div>
+</main>
+
+<footer>
+ 気象データ：Open-Meteo
+ ／ 15分ごとに自動更新
+ ／ 気象警報・注意報は今後追加予定
+</footer>
+
+<script>
+const latitude=33.5902;
+const longitude=130.4017;
+
+function updateClock(){
+ const now=new Date();
+ document.getElementById("clock").textContent=
+ now.toLocaleString("ja-JP",{
+  timeZone:"Asia/Tokyo",
+  year:"numeric",month:"2-digit",day:"2-digit",
+  weekday:"short",hour:"2-digit",minute:"2-digit",
+  second:"2-digit"
+ });
+}
+updateClock();
+setInterval(updateClock,1000);
+
+function weatherName(code){
+ if(code===0)return "☀️ 快晴";
+ if(code<=3)return "🌤️ 晴れ・曇り";
+ if(code<=48)return "🌫️ 霧";
+ if(code<=67)return "🌧️ 雨";
+ if(code<=77)return "❄️ 雪";
+ if(code<=82)return "🌦️ にわか雨";
+ if(code<=86)return "❄️ 雪";
+ if(code>=95)return "⛈️ 雷雨";
+ return "🌤️ 天気情報";
+}
+
+async function loadWeather(){
+ const params=new URLSearchParams({
+  latitude:latitude,
+  longitude:longitude,
+  current:"temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code",
+  daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+  timezone:"Asia/Tokyo",
+  wind_speed_unit:"ms",
+  forecast_days:"7"
+ });
+
+ try{
+  const response=await fetch(
+   "https://api.open-meteo.com/v1/forecast?"+params
+  );
+  if(!response.ok)throw new Error("通信エラー");
+
+  const data=await response.json();
+  const c=data.current;
+  const d=data.daily;
+
+  document.getElementById("weather").textContent=
+   weatherName(c.weather_code);
+  document.getElementById("temp").textContent=
+   c.temperature_2m+"℃";
+  document.getElementById("humidity").textContent=
+   c.relative_humidity_2m+"%";
+  document.getElementById("wind").textContent=
+   c.wind_speed_10m+" m/s";
+
+  document.getElementById("max").textContent=
+   d.temperature_2m_max[0]+"℃";
+  document.getElementById("min").textContent=
+   d.temperature_2m_min[0]+"℃";
+  document.getElementById("rain").textContent=
+   d.precipitation_probability_max[0]+"%";
+
+  const forecast=document.getElementById("forecast");
+  forecast.replaceChildren();
+
+  for(let i=0;i<d.time.length;i++){
+   const day=document.createElement("div");
+   day.className="day";
+
+   const date=new Date(d.time[i]+"T12:00:00");
+   const dateText=date.toLocaleDateString("ja-JP",{
+    month:"numeric",day:"numeric",weekday:"short"
+   });
+
+   const lines=[
+    dateText,
+    weatherName(d.weather_code[i]),
+    "最高 "+d.temperature_2m_max[i]+"℃",
+    "最低 "+d.temperature_2m_min[i]+"℃",
+    "降水 "+(d.precipitation_probability_max[i]??"--")+"%"
+   ];
+
+   for(const text of lines){
+    const div=document.createElement("div");
+    div.textContent=text;
+    day.appendChild(div);
+   }
+   forecast.appendChild(day);
+  }
+ }catch(error){
+  document.getElementById("weather").textContent=
+   "天気情報を取得できません";
+  document.getElementById("forecast").textContent=
+   "通信状況を確認してください";
+  console.error(error);
+ }
+}
+
+loadWeather();
+setInterval(loadWeather,15*60*1000);
+</script>
+
+</body>
+</html>

@@ -4,7 +4,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: wbgt-update
+  cancel-in-progress: false
 
 jobs:
   update-wbgt:
@@ -13,6 +17,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -21,3 +27,16 @@ jobs:
 
       - name: Run WBGT Python script
         run: python scripts/update_wbgt.py
+
+      - name: Save WBGT JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wbgt.json
+
+          if git diff --cached --quiet; then
+            echo "No changes to save"
+          else
+            git commit -m "Update WBGT JSON"
+            git push
+          fi

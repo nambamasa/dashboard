@@ -7,6 +7,7 @@ from pathlib import Path
 
 OUTPUT = Path("wbgt.json")
 JST = ZoneInfo("Asia/Tokyo")
+
 POINT = 82306
 LOCATION = "久留米"
 
@@ -25,11 +26,17 @@ def get_api(endpoint, params):
         return json.load(response)
 
 
+def parse_time(value):
+    return datetime.strptime(
+        value, "%Y/%m/%d %H:%M:%S"
+    ).replace(tzinfo=JST)
+
+
 def main():
     now = datetime.now(JST)
 
     result = {
-        "status": "not_configured",
+        "status": "unavailable",
         "wbgt": None,
         "level": None,
         "location": LOCATION,
@@ -40,17 +47,71 @@ def main():
         "message": ""
     }
 
-    # 提供期間外は数値を表示しない
-    start = datetime(now.year, 4, 22).date()
-    end = datetime(now.year, 10, 21).date()
-
-    if not start <= now.date() <= end:
+    # 提供期間外
+    # 2026年度の日付を使用。次年度は公式発表に合わせて更新する
+    if not (
+        datetime(2026, 4, 22).date()
+        <= now.date()
+        <= datetime(2026, 10, 21).date()
+    ):
         result["status"] = "out_of_season"
         result["message"] = "公式WBGT情報の提供期間外"
 
     else:
+        # 実況推定値
         try:
-            # 予測値の取得
+            params = {
+                "location_type": 1,
+                "date_search_type": 1,
+                "wbgt_nos": POINT,
+                "data_type": 0,
+                "range_date_from": (
+                    now - timedelta(hours=6)
+                ).strftime("%Y%m%d%H%M%S"),
+                "range_date_to": now.strftime("%Y%m%d%H%M%S")
+            }
+
+            data = get_api("getSurveyData", params)
+
+            if data.get("status") != "success":
+                raise ValueError("実況データ取得失敗")
+
+            observations = []
+
+            for item in data.get("data", []):
+                if str(item.get("wbgt_no")) != str(POINT):
+                    continue
+
+                try:
+                    observation_time = parse_time(
+                        item["observation_time"]
+                    )
+
+                    wbgt = float(item["wbgt_WO"])
+
+                    if (
+                        0 <= (now - observation_time).total_seconds()
+                        <= 3 * 3600
+                    ):
+                        observations.append(
+                            (observation_time, wbgt)
+                        )
+
+                except (KeyError, ValueError, TypeError):
+                    continue
+
+            if observations:
+                latest = max(observations, key=lambda x: x[0])
+
+                result["wbgt"] = latest[1]
+                result["observation_time"] = latest[0].isoformat()
+                result["status"] = "ok"
+
+        except Exception as error:
+            print("実況取得エラー:", error)
+
+        # 予測値
+        try:
             params = {
                 "location_type": 1,
                 "date_search_type": 1,
@@ -64,44 +125,46 @@ def main():
             data = get_api("getForecastData", params)
 
             if data.get("status") != "success":
-                raise ValueError("公式APIからデータを取得できません")
+                raise ValueError("予測データ取得失敗")
 
-            result["message"] = "予測データ取得済み"
+            forecasts = []
 
-            # 取得した予測値を保存
             for item in data.get("data", []):
                 if str(item.get("wbgt_no")) != str(POINT):
                     continue
 
                 try:
-                    forecast_time = datetime.strptime(
-                        item["forecast_time"],
-                        "%Y/%m/%d %H:%M:%S"
-                    ).replace(tzinfo=JST)
+                    forecast_time = parse_time(
+                        item["forecast_time"]
+                    )
 
                     value = float(item["forecast_val"]) / 10
 
                     if forecast_time >= now:
-                        result["forecast"].append({
+                        forecasts.append({
                             "time": forecast_time.isoformat(),
                             "wbgt": value
                         })
 
-                except (ValueError, KeyError, TypeError):
+                except (KeyError, ValueError, TypeError):
                     continue
 
-            result["forecast"].sort(key=lambda x: x["time"])
+            forecasts.sort(key=lambda x: x["time"])
 
-            if result["forecast"]:
+            result["forecast"] = forecasts
+
+            if result["status"] != "ok" and forecasts:
                 result["status"] = "forecast_only"
-                result["message"] = "WBGT予測値を取得しました"
-            else:
-                result["status"] = "unavailable"
-                result["message"] = "有効な予測データがありません"
 
         except Exception as error:
-            result["status"] = "error"
-            result["message"] = str(error)
+            print("予測取得エラー:", error)
+
+        if result["status"] == "ok":
+            result["message"] = "実況値・予測値を更新しました"
+        elif result["status"] == "forecast_only":
+            result["message"] = "予測値のみ取得しました"
+        else:
+            result["message"] = "有効なWBGTデータを取得できません"
 
     OUTPUT.write_text(
         json.dumps(result, ensure_ascii=False, indent=2),

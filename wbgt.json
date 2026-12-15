@@ -2,8 +2,10 @@
   "status": "out_of_season",
   "wbgt": null,
   "level": null,
-  "location": "福岡県みやま市周辺",
+  "location": "久留米",
+  "point": 82306,
   "observation_time": null,
-  "updated_at": "2026-12-15T09:46:44.692413+09:00",
+  "forecast": [],
+  "updated_at": "2026-12-15T10:14:59.504409+09:00",
   "message": "公式WBGT情報の提供期間外"
 }

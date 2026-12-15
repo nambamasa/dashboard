@@ -193,6 +193,21 @@ footer{
   <div class="status" id="wbgtSource">
     出典：環境省 熱中症予防情報サイト
   </div>
+ <div class="status">
+  WBGT参考地点：久留米（82306）
+</div>
+
+<div class="status" id="wbgtForecastStatus">
+  予測WBGT：データ確認中
+</div>
+
+<div class="status" id="wbgtForecastMax">
+  本日の最大予測WBGT：--
+</div>
+
+<div id="wbgtForecastList"
+     style="margin-top:12px; line-height:1.8;">
+</div>
 </section>
 
  <section class="card full">
@@ -379,6 +394,9 @@ async function loadWBGT() {
 
     const data = await response.json();
 
+   // WBGT予測値を表示
+displayWBGTForecast(data);
+
     // 表示を初期化
     value.textContent = "--";
     level.textContent = "データ確認中";
@@ -450,6 +468,78 @@ async function loadWBGT() {
   }
 }
 
+function displayWBGTForecast(data) {
+  const status = document.getElementById("wbgtForecastStatus");
+  const max = document.getElementById("wbgtForecastMax");
+  const list = document.getElementById("wbgtForecastList");
+
+  if (!status || !max || !list) return;
+
+  status.textContent = "予測WBGT：データなし";
+  max.textContent = "本日の最大予測WBGT：--";
+  list.replaceChildren();
+
+  if (!Array.isArray(data.forecast) || data.forecast.length === 0) {
+    status.textContent =
+      data.status === "out_of_season"
+        ? "予測WBGT：公式情報の提供期間外"
+        : "予測WBGT：取得できません";
+    return;
+  }
+
+  const now = new Date();
+  const forecasts = data.forecast
+    .map(item => ({
+      time: new Date(item.time),
+      wbgt: Number(item.wbgt)
+    }))
+    .filter(item =>
+      Number.isFinite(item.time.getTime()) &&
+      Number.isFinite(item.wbgt) &&
+      item.wbgt >= 0 &&
+      item.wbgt <= 50 &&
+      item.time >= now
+    )
+    .sort((a, b) => a.time - b.time);
+
+  if (forecasts.length === 0) return;
+
+  status.textContent = "今後のWBGT予測";
+
+  const today = now.toLocaleDateString("en-CA", {
+    timeZone: "Asia/Tokyo"
+  });
+
+  const todayValues = forecasts.filter(item =>
+    item.time.toLocaleDateString("en-CA", {
+      timeZone: "Asia/Tokyo"
+    }) === today
+  );
+
+  if (todayValues.length > 0) {
+    const highest = Math.max(...todayValues.map(item => item.wbgt));
+    max.textContent =
+      "本日の残り時間の最大予測WBGT：" +
+      highest.toFixed(1) + "℃";
+  }
+
+  forecasts.slice(0, 8).forEach(item => {
+    const row = document.createElement("div");
+
+    const timeText = item.time.toLocaleString("ja-JP", {
+      timeZone: "Asia/Tokyo",
+      month: "numeric",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+
+    row.textContent =
+      timeText + "　" + item.wbgt.toFixed(1) + "℃";
+
+    list.appendChild(row);
+  });
+} 
 // 初回読み込み
 loadWBGT();
 

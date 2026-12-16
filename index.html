@@ -329,7 +329,7 @@ async function loadWeather(){
   }
 
   const forecast=document.getElementById("forecast");
-  forecast.replaceChildren();
+  forecast.innerHTML = "";
 
   for(let i=0;i<d.time.length;i++){
    const day=document.createElement("div");

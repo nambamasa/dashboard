@@ -369,6 +369,7 @@ async function loadWeather(){
  }catch(error){
   setText("weather","天気情報を取得できません");
   setText("forecast","通信状況を確認してください");
+  setText("weather","エラー：" + error.message);
   console.error(error);
  }
 }

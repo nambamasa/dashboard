@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>長崎497号 江迎2号トンネル新設工事 気象・安全ダッシュボード</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#081326;
+ color:#fff;
+ font-family:"Meiryo","Yu Gothic",sans-serif;
+}
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:20px;
+ padding:18px 28px;
+ background:#142845;
+ border-bottom:5px solid #ffcc00;
+}
+.project{
+ font-size:clamp(17px,1.7vw,30px);
+ font-weight:bold;
+}
+.subtitle{
+ margin-top:8px;
+ color:#ffda45;
+ font-size:clamp(16px,1.4vw,24px);
+}
+.clock{
+ text-align:right;
+ font-size:clamp(17px,1.7vw,30px);
+ white-space:nowrap;
+}
+main{padding:16px 22px}
+.dashboard{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:14px;
+}
+.card{
+ background:#172c4b;
+ border:1px solid #34506d;
+ border-radius:12px;
+ padding:18px;
+ min-width:0;
+ text-align:center;
+}
+.label{
+ color:#d4e2f3;
+ font-size:clamp(16px,1.5vw,25px);
+}
+.value{
+ font-size:clamp(32px,3.4vw,62px);
+ font-weight:bold;
+ margin-top:12px;
+}
+.weather-card{
+ grid-column:span 2;
+ background:#20446b;
+}
+.weather-text{
+ font-size:clamp(22px,2.5vw,43px);
+ margin-top:10px;
+}
+.temperature{color:#ffda45}
+.warning{color:#ffae42}
+.wide{grid-column:span 2}
+.full{grid-column:1/-1}
+h2{
+ font-size:clamp(20px,1.8vw,30px);
+ margin:0 0 15px;
+ text-align:left;
+}
+.forecast{
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:9px;
+}
+.day{
+ background:#243d60;
+ border-radius:9px;
+ padding:12px 4px;
+ font-size:clamp(12px,1.1vw,19px);
+}
+.day div{margin:8px 0}
+.safety{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:12px;
+}
+.safety-item{
+ background:#364052;
+ border-left:6px solid #ffcc00;
+ border-radius:7px;
+ padding:15px;
+ text-align:left;
+ font-size:clamp(15px,1.35vw,23px);
+ line-height:1.5;
+}
+.safety-item.alert{
+ border-left-color:#ff643d;
+}
+.status{
+ color:#b9c9dc;
+ font-size:14px;
+ margin-top:10px;
+}
+footer{
+ padding:10px 22px;
+ color:#b9c9dc;
+ font-size:13px;
+}
+@media(min-width:1400px){
+ .dashboard{gap:18px}
+ .card{padding:22px}
+}
+@media(max-width:850px){
+ header{flex-direction:column;align-items:flex-start}
+ .clock{text-align:left}
+ .dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .forecast{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .safety{grid-template-columns:1fr}
+}
+/* 16:9モニター対応 */
+@media screen and (min-width:1100px)
+and (min-aspect-ratio:16/9) {
+
+  header {
+    padding: 10px 20px;
+  }
+
+  main {
+    padding: 10px 18px;
+  }
+
+  .dashboard {
+    gap: 8px;
+  }
+
+  .card {
+    padding: 10px;
+  }
+
+  .value {
+    font-size: 2.5vw;
+    margin-top: 5px;
+  }
+
+  .weather-text {
+    font-size: 1.8vw;
+  }
+
+  .forecast {
+    gap: 10px;
+  }
+
+  .day {
+    padding: 12px 6px;
+    font-size: 1.25vw;
+  }
+
+  .safety {
+    gap: 8px;
+  }
+
+  .safety-item {
+    padding: 8px 10px;
+    font-size: 1vw;
+    line-height: 1.3;
+  }
+
+  h2 {
+    margin-bottom: 8px;
+  }
+
+  footer {
+    padding: 5px 18px;
+  }
+}
+/* 16:9 サイネージ専用レイアウト */
+@media screen and (min-width: 1100px) and (min-aspect-ratio: 16/9) {
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  header, footer {
+    flex-shrink: 0;
+  }
+
+  header {
+    padding: 8px 16px;
+  }
+
+  main {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 12px;
+  }
+
+  .dashboard {
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .dashboard > section {
+    min-height: 0;
+    overflow: hidden;
+    padding: 6px;
+  }
+
+  .dashboard > section:nth-child(1) {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+
+  .dashboard > section:nth-child(2) {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .dashboard > section:nth-child(3) {
+    grid-column: 4;
+    grid-row: 1;
+  }
+
+  .dashboard > section:nth-child(4) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .dashboard > section:nth-child(5) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .dashboard > section:nth-child(6) {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .dashboard > section:nth-child(7) {
+    grid-column: 4;
+    grid-row: 2;
+  }
+
+  .dashboard > section:nth-child(8) {
+    grid-column: 1 / 5;
+    grid-row: 3;
+  }
+
+  .dashboard > section:nth-child(9) {
+    grid-column: 1 / 5;
+    grid-row: 4;
+  }
+
+  .value {
+    font-size: clamp(20px, 2vw, 36px);
+    margin-top: 3px;
+  }
+
+  .weather-text {
+    font-size: clamp(18px, 1.6vw, 28px);
+  }
+
+  .label {
+    font-size: clamp(14px, 1.2vw, 20px);
+  }
+
+  .forecast {
+    gap: 5px;
+  }
+
+  .forecast .day {
+    padding: 5px;
+  }
+
+  .status {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+}
+/* 16:9 最終レイアウト案 */
+@media screen and (min-width:1100px) and (min-aspect-ratio:16/9) {
+  .dashboard {
+    grid-template-columns: repeat(8,minmax(0,1fr));
+    grid-template-rows: repeat(6,minmax(0,1fr));
+    gap: 6px;
+  }
+
+  .dashboard > section:nth-child(1) {
+    grid-column: 1 / 4;
+    grid-row: 1 / 3;
+  }
+  .dashboard > section:nth-child(2) {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  .dashboard > section:nth-child(3) {
+    grid-column: 4;
+    grid-row: 2;
+  }
+  .dashboard > section:nth-child(4) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .dashboard > section:nth-child(5) {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .dashboard > section:nth-child(6) {
+    grid-column: 3;
+    grid-row: 3;
+  }
+  .dashboard > section:nth-child(7) {
+    grid-column: 4;
+    grid-row: 3;
+  }
+
+  .dashboard > section:nth-child(8) {
+    grid-column: 5 / 9;
+    grid-row: 1 / 5;
+  }
+
+  .forecast {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-template-rows:repeat(2,minmax(0,1fr));
+    height:calc(100% - 40px);
+    gap:6px;
+  }
+
+  .forecast .day {
+    min-height:0;
+    padding:8px;
+    font-size:clamp(13px,1vw,18px);
+  }
+
+  .dashboard > section:nth-child(9) {
+    grid-column:1 / 9;
+    grid-row:5;
+  }
+
+  .dashboard > section:nth-child(10) {
+    grid-column:1 / 9;
+    grid-row:6;
+  }
+
+  .dashboard > section:nth-child(8),
+  .dashboard > section:nth-child(9),
+  .dashboard > section:nth-child(10) {
+    overflow:hidden;
+  }
+}
+/* 現場安全情報の4項目を見切れずに表示 */
+@media screen and (min-width:1100px) and (min-aspect-ratio:16/9) {
+  .dashboard > section:nth-child(9) {
+    padding: 5px 8px;
+  }
+
+  .dashboard > section:nth-child(9) h2 {
+    font-size: 20px;
+    margin: 0 0 4px;
+  }
+
+  .dashboard > section:nth-child(9) .safety {
+    gap: 3px;
+  }
+
+  .dashboard > section:nth-child(9) .safety-item {
+    padding: 4px 8px;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <div class="project">
+   長崎497号 江迎2号トンネル新設工事
+  </div>
+  <div class="subtitle">
+   鹿児島県伊佐市｜気象・安全情報
+  </div>
+ </div>
+ <div class="clock" id="clock">時刻取得中</div>
+</header>
+
+<main>
+<div class="dashboard">
+
+ <section class="card weather-card">
+  <div class="label">現在の天気</div>
+  <div class="weather-text" id="weather">取得中...</div>
+  <div class="value temperature" id="temp">--℃</div>
+ </section>
+
+ <section class="card">
+  <div class="label">湿度</div>
+  <div class="value" id="humidity">--%</div>
+ </section>
+
+ <section class="card">
+  <div class="label">風速</div>
+  <div class="value" id="wind">-- m/s</div>
+ </section>
+
+ <section class="card">
+  <div class="label">最高気温</div>
+  <div class="value temperature" id="max">--℃</div>
+ </section>
+
+ <section class="card">
+  <div class="label">最低気温</div>
+  <div class="value" id="min">--℃</div>
+ </section>
+
+ <section class="card">
+  <div class="label">最大降水確率</div>
+  <div class="value" id="rain">--%</div>
+ </section>
+
+<section class="card" id="wbgtCard">
+  <div class="label">🌡️ WBGT（暑さ指数）</div>
+
+  <div class="value" id="wbgtValue">
+    --
+  </div>
+
+  <div class="status" id="wbgtLevel">
+    データ確認中
+  </div>
+
+  <div class="status" id="wbgtTime">
+    観測・予測時刻：--
+  </div>
+
+  <div class="status" id="wbgtSource">
+    出典：環境省 熱中症予防情報サイト
+  </div>
+ <div class="status">
+  WBGT参考地点：久留米（82306）
+</div>
+
+<div class="status" id="wbgtForecastStatus">
+  予測WBGT：データ確認中
+</div>
+
+<div class="status" id="wbgtForecastMax">
+  本日の最大予測WBGT：--
+</div>
+
+<div id="wbgtForecastList"
+     style="margin-top:12px; line-height:1.8;">
+</div>
+</section>
+
+ <section class="card full">
+  <h2>📅 7日間の天気予報</h2>
+  <div class="forecast" id="forecast">取得中...</div>
+ </section>
+
+ <section class="card full">
+  <h2>⚠️ 現場安全情報</h2>
+  <div class="safety">
+   <div class="safety-item" id="windSafety">
+    🌬️ 強風・突風に注意
+   </div>
+   <div class="safety-item" id="heatSafety">
+    🌡️ 気温の変化に注意
+   </div>
+   <div class="safety-item alert">
+    ⛑️ 作業前のKY活動・安全確認を徹底
+   </div>
+  </div>
+  <div class="status">
+   ※注意表示は参考情報です。現場の作業基準を優先してください。
+  </div>
+ </section>
+
+</div>
+</main>
+
+<footer>
+ 気象データ：Open-Meteo｜
+ 15分ごとに自動更新｜
+ 表示地点：鹿児島県伊佐市周辺
+ <span id="updated"></span>
+</footer>
+
+<script>
+const latitude = 33.3116;
+const longitude = 129.6392;
+
+function updateClock(){
+ const now=new Date();
+ document.getElementById("clock").textContent=
+  now.toLocaleString("ja-JP",{
+   timeZone:"Asia/Tokyo",
+   month:"2-digit",
+   day:"2-digit",
+   weekday:"short",
+   hour:"2-digit",
+   minute:"2-digit",
+   second:"2-digit"
+  });
+}
+updateClock();
+setInterval(updateClock,1000);
+
+function weatherName(code){
+ if(code===0)return "☀️ 快晴";
+ if(code<=3)return "🌤️ 晴れ・曇り";
+ if(code<=48)return "🌫️ 霧";
+ if(code<=67)return "🌧️ 雨";
+ if(code<=77)return "❄️ 雪";
+ if(code<=82)return "🌦️ にわか雨";
+ if(code<=86)return "❄️ 雪";
+ if(code>=95)return "⛈️ 雷雨";
+ return "🌤️ 天気情報";
+}
+
+function setText(id,value){
+ document.getElementById(id).textContent=value;
+}
+
+async function loadWeather(){
+ const params=new URLSearchParams({
+  latitude:latitude,
+  longitude:longitude,
+  current:"temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code",
+  daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+  timezone:"Asia/Tokyo",
+  wind_speed_unit:"ms",
+  forecast_days:"7"
+ });
+
+ try{
+  const response=await fetch(
+   "https://api.open-meteo.com/v1/forecast?"+params
+  );
+  if(!response.ok)throw new Error("通信エラー");
+
+  const data=await response.json();
+  const c=data.current;
+  const d=data.daily;
+
+  setText("weather",weatherName(c.weather_code));
+  setText("temp",c.temperature_2m+"℃");
+  setText("humidity",c.relative_humidity_2m+"%");
+  setText("wind",c.wind_speed_10m+" m/s");
+  setText("max",d.temperature_2m_max[0]+"℃");
+  setText("min",d.temperature_2m_min[0]+"℃");
+  setText("rain",
+   (d.precipitation_probability_max[0]??"--")+"%"
+  );
+
+  const windSafety=document.getElementById("windSafety");
+  if(c.wind_speed_10m>=10){
+   windSafety.textContent="⚠️ 風速10m/s以上：強風に注意";
+   windSafety.classList.add("alert");
+  }else{
+   windSafety.textContent="🌬️ 風速を確認し、突風に注意";
+   windSafety.classList.remove("alert");
+  }
+
+  const heatSafety=document.getElementById("heatSafety");
+  if(c.temperature_2m>=30){
+   heatSafety.textContent="⚠️ 気温30℃以上：熱中症に注意";
+   heatSafety.classList.add("alert");
+  }else{
+   heatSafety.textContent="🌡️ 気温・体調の変化に注意";
+   heatSafety.classList.remove("alert");
+  }
+
+  const forecast=document.getElementById("forecast");
+  forecast.innerHTML = "";
+
+  for(let i=0;i<d.time.length;i++){
+   const day=document.createElement("div");
+   day.className="day";
+
+   const date=new Date(d.time[i]+"T12:00:00");
+   const dateText=date.toLocaleDateString("ja-JP",{
+    month:"numeric",
+    day:"numeric",
+    weekday:"short"
+   });
+
+   const lines=[
+    dateText,
+    weatherName(d.weather_code[i]),
+    "最高 "+d.temperature_2m_max[i]+"℃",
+    "最低 "+d.temperature_2m_min[i]+"℃",
+    "降水 "+(d.precipitation_probability_max[i]??"--")+"%"
+   ];
+
+   for(const text of lines){
+    const div=document.createElement("div");
+    div.textContent=text;
+    day.appendChild(div);
+   }
+   forecast.appendChild(day);
+  }
+
+  setText("updated",
+   "｜最終取得："+new Date().toLocaleTimeString("ja-JP",{
+    timeZone:"Asia/Tokyo",
+    hour:"2-digit",
+    minute:"2-digit"
+   })
+  );
+
+ }catch(error){
+  setText("weather","天気情報を取得できません");
+  setText("forecast","通信状況を確認してください");
+  setText("weather","エラー：" + error.message);
+  console.error(error);
+ }
+}
+
+loadWeather();
+setInterval(loadWeather,15*60*1000);
+ // WBGT情報の自動読み込み
+async function loadWBGT() {
+  const value = document.getElementById("wbgtValue");
+  const level = document.getElementById("wbgtLevel");
+  const time = document.getElementById("wbgtTime");
+  const card = document.getElementById("wbgtCard");
+
+  try {
+    const response = await fetch(
+      "./wbgt_emukae.json?t=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error("WBGTデータ取得失敗");
+    }
+
+    const data = await response.json();
+
+   // WBGT予測値を表示
+displayWBGTForecast(data);
+
+    // 表示を初期化
+    value.textContent = "--";
+    level.textContent = "データ確認中";
+    time.textContent = "観測・予測時刻：--";
+    card.style.borderColor = "#34506d";
+
+    if (data.status === "out_of_season") {
+      level.textContent = "公式WBGT情報の提供期間外";
+      return;
+    }
+
+    if (data.status === "not_configured") {
+      level.textContent = "公式データ取得機能を準備中";
+      return;
+    }
+
+    if (data.status === "ok" &&
+        typeof data.wbgt === "number" &&
+        Number.isFinite(data.wbgt)) {
+
+      // 古いデータを表示しない
+      const observed = Date.parse(data.observation_time);
+      const age = Date.now() - observed;
+
+      if (!Number.isFinite(observed) ||
+          age < -30 * 60 * 1000 ||
+          age > 3 * 60 * 60 * 1000) {
+        level.textContent = "最新のWBGT情報なし";
+        return;
+      }
+
+      const wbgt = data.wbgt;
+      value.textContent = wbgt.toFixed(1) + "℃";
+
+      if (wbgt >= 31) {
+        level.textContent = "危険";
+        card.style.borderColor = "#ff3333";
+      } else if (wbgt >= 28) {
+        level.textContent = "厳重警戒";
+        card.style.borderColor = "#ff9933";
+      } else if (wbgt >= 25) {
+        level.textContent = "警戒";
+        card.style.borderColor = "#ffcc00";
+      } else if (wbgt >= 21) {
+        level.textContent = "注意";
+        card.style.borderColor = "#66cc66";
+      } else {
+        level.textContent = "21℃未満";
+        card.style.borderColor = "#3399ff";
+      }
+
+      time.textContent =
+        "データ時刻：" +
+        new Date(observed).toLocaleString("ja-JP", {
+          timeZone: "Asia/Tokyo"
+        });
+
+      return;
+    }
+
+    level.textContent = "WBGTデータ取得不可";
+
+  } catch (error) {
+    value.textContent = "--";
+    level.textContent = "WBGTデータ取得不可";
+    time.textContent = "観測・予測時刻：--";
+    card.style.borderColor = "#34506d";
+    console.error(error);
+  }
+}
+
+function displayWBGTForecast(data) {
+  const status = document.getElementById("wbgtForecastStatus");
+  const max = document.getElementById("wbgtForecastMax");
+  const list = document.getElementById("wbgtForecastList");
+
+  if (!status || !max || !list) return;
+
+  status.textContent = "予測WBGT：データなし";
+  max.textContent = "本日の最大予測WBGT：--";
+  list.replaceChildren();
+
+  if (!Array.isArray(data.forecast) || data.forecast.length === 0) {
+    status.textContent =
+      data.status === "out_of_season"
+        ? "予測WBGT：公式情報の提供期間外"
+        : "予測WBGT：取得できません";
+    return;
+  }
+
+  const now = new Date();
+  const forecasts = data.forecast
+    .map(item => ({
+      time: new Date(item.time),
+      wbgt: Number(item.wbgt)
+    }))
+    .filter(item =>
+      Number.isFinite(item.time.getTime()) &&
+      Number.isFinite(item.wbgt) &&
+      item.wbgt >= 0 &&
+      item.wbgt <= 50 &&
+      item.time >= now
+    )
+    .sort((a, b) => a.time - b.time);
+
+  if (forecasts.length === 0) return;
+
+  status.textContent = "今後のWBGT予測";
+
+  const today = now.toLocaleDateString("en-CA", {
+    timeZone: "Asia/Tokyo"
+  });
+
+  const todayValues = forecasts.filter(item =>
+    item.time.toLocaleDateString("en-CA", {
+      timeZone: "Asia/Tokyo"
+    }) === today
+  );
+
+  if (todayValues.length > 0) {
+    const highest = Math.max(...todayValues.map(item => item.wbgt));
+    max.textContent =
+      "本日の残り時間の最大予測WBGT：" +
+      highest.toFixed(1) + "℃";
+  }
+
+  forecasts.slice(0, 8).forEach(item => {
+    const row = document.createElement("div");
+
+    const timeText = item.time.toLocaleString("ja-JP", {
+      timeZone: "Asia/Tokyo",
+      month: "numeric",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+
+    row.textContent =
+      timeText + "　" + item.wbgt.toFixed(1) + "℃";
+
+    list.appendChild(row);
+  });
+} 
+// 初回読み込み
+loadWBGT();
+
+// 15分ごとに更新
+setInterval(loadWBGT, 15 * 60 * 1000);
+
+const siteNotices = [
+  '📢 本日の作業予定：現場責任者の指示を確認してください',
+  '⛑️ 安全スローガン：慣れた作業こそ基本動作を徹底'
+];
+function installExtras(){
+  const safetyCard=document.querySelector('.safety').closest('.card');
+  const notice=document.createElement('section');
+  notice.className='card full';
+  const title=document.createElement('h2');
+  title.textContent='📢 現場のお知らせ・安全スローガン';
+  notice.appendChild(title);
+  const box=document.createElement('div');
+  box.className='safety';
+  siteNotices.forEach(message=>{
+    const item=document.createElement('div');
+    item.className='safety-item';
+    item.textContent=message;
+    box.appendChild(item);
+  });
+  notice.appendChild(box);
+  safetyCard.after(notice);
+  const rainNotice=document.createElement('div');
+  rainNotice.className='safety-item';
+  rainNotice.id='rainSafety';
+  rainNotice.textContent='🌧️ 降水確率を確認してください';
+  document.querySelector('.safety').appendChild(rainNotice);
+}
+installExtras();
+// loadWeatherの実行結果を利用して降水注意表示を更新する
+const originalLoadWeather=loadWeather;
+loadWeather=async function(){
+  await originalLoadWeather();
+  const rainText=document.getElementById('rain').textContent;
+  const rainProbability=Number.parseFloat(rainText);
+  const item=document.getElementById('rainSafety');
+  if(!Number.isFinite(rainProbability)){
+    item.textContent='🌧️ 降水情報を確認できません';
+    item.classList.remove('alert');
+  }else if(rainProbability>=80){
+    item.textContent='⚠️ 最大降水確率80%以上：雨天作業・足元に注意';
+    item.classList.add('alert');
+  }else{
+    item.textContent='🌧️ 雨天・路面状況の変化に注意';
+    item.classList.remove('alert');
+  }
+};
+// 既存の15分間隔タイマーは元の関数を参照するため、別途表示だけ同期
+setInterval(()=>{
+ const text=document.getElementById('rain').textContent;
+ const n=Number.parseFloat(text);
+ const el=document.getElementById('rainSafety');
+ if(Number.isFinite(n)){
+   el.textContent=n>=80?'⚠️ 最大降水確率80%以上：雨天作業・足元に注意':'🌧️ 雨天・路面状況の変化に注意';
+   el.classList.toggle('alert',n>=80);
+ }
+},60*1000);
+loadWeather();
+ 
+</script>
+</body>
+</html>

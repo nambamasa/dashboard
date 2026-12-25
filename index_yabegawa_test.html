@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>矢部川橋 気象・安全ダッシュボード</title>
+<title>長崎497号 江迎2号トンネル新設工事 気象・安全ダッシュボード</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -385,6 +385,188 @@ and (min-aspect-ratio:16/9) {
     line-height: 1.2;
   }
 }
+ /* 江迎2号トンネル：気象表示の視認性向上 */
+@media screen and (min-width:1100px) and (min-aspect-ratio:16/9) {
+
+  /* 現在の天気パネル */
+  .weather-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .weather-card .label {
+    font-size: 24px;
+  }
+
+  .weather-card .weather-text {
+    font-size: 36px;
+    margin-top: 0;
+  }
+
+  .weather-card .value {
+    font-size: clamp(56px, 5.5vw, 80px);
+    margin-top: 0;
+    line-height: 1.1;
+  }
+
+  /* 湿度・風速・最高気温・最低気温・最大降水確率 */
+  .dashboard > section:nth-child(2) .label,
+  .dashboard > section:nth-child(3) .label,
+  .dashboard > section:nth-child(4) .label,
+  .dashboard > section:nth-child(5) .label,
+  .dashboard > section:nth-child(6) .label {
+    font-size: clamp(16px, 1.4vw, 22px);
+  }
+
+  .dashboard > section:nth-child(2) .value,
+  .dashboard > section:nth-child(3) .value,
+  .dashboard > section:nth-child(4) .value,
+  .dashboard > section:nth-child(5) .value,
+  .dashboard > section:nth-child(6) .value {
+    font-size: clamp(26px, 2.5vw, 40px);
+    margin-top: 5px;
+    white-space: nowrap;
+  }
+
+  /* 風速のみ横幅に合わせて調整 */
+  #wind {
+    font-size: clamp(22px, 2.1vw, 34px);
+  }
+}
+
+ /* 江迎2号トンネル 気象警報・注意報パネル */
+
+.warning-panel {
+  background: #172c4b;
+  border: 2px solid #34506d;
+  text-align: left;
+}
+
+.warning-panel h2 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.warning-message {
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+.warning-updated {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #b9c9dc;
+}
+
+.warning-normal {
+  color: #66dd88;
+}
+
+.warning-alert {
+  color: #ffda45;
+}
+
+.warning-error {
+  color: #cbd5e1;
+}
+
+/* 16:9 サイネージ専用配置 */
+@media screen and (min-width:1100px)
+and (min-aspect-ratio:16/9) {
+
+  .dashboard > .warning-panel {
+    grid-column: 1 / 5;
+    grid-row: 4;
+    overflow: hidden;
+    padding: 10px 16px;
+  }
+
+  .warning-panel h2 {
+    font-size: clamp(18px, 1.5vw, 25px);
+    margin-bottom: 6px;
+  }
+
+  .warning-message {
+    font-size: clamp(18px, 1.5vw, 26px);
+    line-height: 1.3;
+    max-height: 65%;
+    overflow-y: auto;
+  }
+
+  .warning-updated {
+    font-size: 12px;
+    margin-top: 5px;
+  }
+}
+ /* 江迎：警報パネルの全件表示対応 */
+
+@media screen and (min-width:1100px)
+and (min-aspect-ratio:16/9) {
+
+  .dashboard > .warning-panel {
+    grid-column: 1 / 5;
+    grid-row: 4;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .warning-panel h2 {
+    font-size: clamp(18px, 1.5vw, 25px);
+    margin: 0 0 5px;
+    flex-shrink: 0;
+  }
+
+  .warning-message {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+    align-content: start;
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    font-size: clamp(15px, 1.25vw, 21px);
+    line-height: 1.2;
+  }
+
+  .warning-item {
+    padding: 3px 8px;
+    border-radius: 5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .warning-special {
+    background: #683080;
+    color: #fff;
+  }
+
+  .warning-danger {
+    background: #92332e;
+    color: #fff;
+  }
+
+  .warning-caution {
+    background: #655019;
+    color: #ffe27a;
+  }
+
+  .warning-many {
+    font-size: clamp(12px, 1vw, 17px);
+    gap: 2px 6px;
+  }
+
+  .warning-updated {
+    flex-shrink: 0;
+    margin-top: 4px;
+    font-size: 11px;
+  }
+}
 </style>
 </head>
 <body>
@@ -392,10 +574,10 @@ and (min-aspect-ratio:16/9) {
 <header>
  <div>
   <div class="project">
-   令和４年度 九州自動車道（特定更新等）矢部川橋床版取替工事
+   長崎497号 江迎2号トンネル新設工事
   </div>
   <div class="subtitle">
-   福岡県みやま市｜気象・安全情報
+   長崎県佐世保市｜気象・安全情報
   </div>
  </div>
  <div class="clock" id="clock">時刻取得中</div>
@@ -499,13 +681,13 @@ and (min-aspect-ratio:16/9) {
 <footer>
  気象データ：Open-Meteo｜
  15分ごとに自動更新｜
- 表示地点：福岡県みやま市周辺
+ 表示地点：長崎県佐世保市周辺
  <span id="updated"></span>
 </footer>
 
 <script>
-const latitude=33.15;
-const longitude=130.47;
+const latitude = 33.3116;
+const longitude = 129.6392;
 
 function updateClock(){
  const now=new Date();
@@ -563,7 +745,7 @@ async function loadWeather(){
   setText("weather",weatherName(c.weather_code));
   setText("temp",c.temperature_2m+"℃");
   setText("humidity",c.relative_humidity_2m+"%");
-  setText("wind",c.wind_speed_10m+" m/s");
+  setText("wind",c.wind_speed_10m.toFixed(1)+" m/s");
   setText("max",d.temperature_2m_max[0]+"℃");
   setText("min",d.temperature_2m_min[0]+"℃");
   setText("rain",
@@ -645,7 +827,7 @@ async function loadWBGT() {
 
   try {
     const response = await fetch(
-      "./wbgt.json?t=" + Date.now(),
+      "./wbgt_emukae.json?t=" + Date.now(),
       { cache: "no-store" }
     );
 
@@ -835,6 +1017,28 @@ function installExtras(){
   document.querySelector('.safety').appendChild(rainNotice);
 }
 installExtras();
+ // 江迎2号トンネル 気象警報・注意報パネル
+function installWarningPanel() {
+  const dashboard = document.querySelector(".dashboard");
+
+  const panel = document.createElement("section");
+  panel.className = "card warning-panel";
+  panel.id = "warningPanel";
+
+  panel.innerHTML = `
+    <h2>🚨 佐世保市 気象警報・注意報</h2>
+    <div id="warningContent" class="warning-message">
+      警報・注意報を確認中...
+    </div>
+    <div id="warningUpdated" class="warning-updated">
+      出典：気象庁
+    </div>
+  `;
+
+  dashboard.appendChild(panel);
+}
+
+installWarningPanel();
 // loadWeatherの実行結果を利用して降水注意表示を更新する
 const originalLoadWeather=loadWeather;
 loadWeather=async function(){
@@ -864,7 +1068,138 @@ setInterval(()=>{
  }
 },60*1000);
 loadWeather();
- 
+
+ // 気象警報・注意報の自動読み込み
+
+ // 気象庁の警報コードを表示名に変換
+function getWarningName(alert) {
+  const code = String(alert.code);
+  const type = alert.data_type;
+
+  const names = {
+    "VPWW56:29": "レベル2土砂災害注意報",
+    "VPWW58:15": "強風注意報",
+    "VPWW59:16": "波浪注意報",
+    "VPWW61:14": "雷注意報",
+    "VPWW61:20": "濃霧注意報",
+    "VPWW61:21": "乾燥注意報"
+  };
+
+  return names[type + ":" + code] ||
+    "警報・注意報（コード " + code + "）";
+}
+
+async function loadWarnings() {
+
+  const content = document.getElementById("warningContent");
+  const updated = document.getElementById("warningUpdated");
+
+  try {
+
+    const response = await fetch(
+      "./warning_emukae.json?t=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error("警報データ取得失敗");
+    }
+
+    const data = await response.json();
+
+    if (data.status !== "ok" ||
+        data.area_code !== "4220201" ||
+        !Array.isArray(data.alerts)) {
+      throw new Error("警報データ形式不正");
+    }
+
+    const fetched = Date.parse(data.fetched_at);
+
+    if (!Number.isFinite(fetched) ||
+        fetched > Date.now() + 5 * 60 * 1000 ||
+        Date.now() - fetched > 30 * 60 * 1000) {
+      throw new Error("警報データの更新停止");
+    }
+
+    content.replaceChildren();
+
+    if (data.alerts.length === 0) {
+
+      content.textContent =
+        "✅ 現在、発表中の警報・注意報はありません";
+
+      content.className =
+        "warning-message warning-normal";
+
+    } else {
+
+      content.className =
+        "warning-message warning-alert";
+
+      data.alerts.forEach(alert => {
+
+  const row = document.createElement("div");
+  row.className = "warning-item";
+
+  const name = getWarningName(alert);
+
+  row.textContent = "⚠️ " + name;
+
+  if (name.includes("特別警報")) {
+    row.classList.add("warning-special");
+  } else if (
+    name.includes("危険警報") ||
+    name.includes("警報") && !name.includes("注意報")
+  ) {
+    row.classList.add("warning-danger");
+  } else {
+    row.classList.add("warning-caution");
+  }
+
+  content.appendChild(row);
+
+});
+
+// 件数に応じて文字サイズを調整
+content.classList.toggle(
+  "warning-many",
+  data.alerts.length >= 5
+);
+
+    }
+
+    updated.textContent =
+      "出典：気象庁｜最終取得：" +
+      new Date(fetched).toLocaleString("ja-JP", {
+        timeZone: "Asia/Tokyo",
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+  } catch (error) {
+
+    content.textContent =
+      "⚠️ 警報・注意報の最新情報を確認できません";
+
+    content.className =
+      "warning-message warning-error";
+
+    updated.textContent =
+      "出典：気象庁｜取得状況を確認してください";
+
+    console.error(error);
+
+  }
+
+}
+
+// 初回読み込み
+loadWarnings();
+
+// 10分ごとに自動更新
+setInterval(loadWarnings, 10 * 60 * 1000);
 </script>
 </body>
 </html>

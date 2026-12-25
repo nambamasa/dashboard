@@ -385,6 +385,46 @@ and (min-aspect-ratio:16/9) {
     line-height: 1.2;
   }
 }
+ /* 気象情報の視認性向上 */
+@media screen and (min-width:1100px) and (min-aspect-ratio:16/9) {
+
+.weather-card {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+
+.weather-card .label {
+  font-size:24px;
+}
+
+.weather-card .weather-text {
+  font-size:36px;
+  margin-top:0;
+}
+
+.weather-card .value {
+  font-size:clamp(56px,5.5vw,80px);
+  margin-top:0;
+  line-height:1.1;
+}
+
+.dashboard > section:nth-child(2) .value,
+.dashboard > section:nth-child(3) .value,
+.dashboard > section:nth-child(4) .value,
+.dashboard > section:nth-child(5) .value,
+.dashboard > section:nth-child(6) .value {
+  font-size:clamp(26px,2.5vw,40px);
+  white-space:nowrap;
+}
+
+#wind {
+  font-size:clamp(22px,2.1vw,34px);
+}
+
+}
 </style>
 </head>
 <body>
@@ -563,7 +603,7 @@ async function loadWeather(){
   setText("weather",weatherName(c.weather_code));
   setText("temp",c.temperature_2m+"℃");
   setText("humidity",c.relative_humidity_2m+"%");
-  setText("wind",c.wind_speed_10m+" m/s");
+  setText("wind",c.wind_speed_10m.toFixed(1)+" m/s");
   setText("max",d.temperature_2m_max[0]+"℃");
   setText("min",d.temperature_2m_min[0]+"℃");
   setText("rain",

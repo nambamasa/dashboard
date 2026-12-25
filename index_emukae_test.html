@@ -437,6 +437,71 @@ and (min-aspect-ratio:16/9) {
   }
 }
 
+ /* 江迎2号トンネル 気象警報・注意報パネル */
+
+.warning-panel {
+  background: #172c4b;
+  border: 2px solid #34506d;
+  text-align: left;
+}
+
+.warning-panel h2 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.warning-message {
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+.warning-updated {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #b9c9dc;
+}
+
+.warning-normal {
+  color: #66dd88;
+}
+
+.warning-alert {
+  color: #ffda45;
+}
+
+.warning-error {
+  color: #cbd5e1;
+}
+
+/* 16:9 サイネージ専用配置 */
+@media screen and (min-width:1100px)
+and (min-aspect-ratio:16/9) {
+
+  .dashboard > .warning-panel {
+    grid-column: 1 / 5;
+    grid-row: 4;
+    overflow: hidden;
+    padding: 10px 16px;
+  }
+
+  .warning-panel h2 {
+    font-size: clamp(18px, 1.5vw, 25px);
+    margin-bottom: 6px;
+  }
+
+  .warning-message {
+    font-size: clamp(18px, 1.5vw, 26px);
+    line-height: 1.3;
+    max-height: 65%;
+    overflow-y: auto;
+  }
+
+  .warning-updated {
+    font-size: 12px;
+    margin-top: 5px;
+  }
+}
 </style>
 </head>
 <body>
@@ -887,6 +952,28 @@ function installExtras(){
   document.querySelector('.safety').appendChild(rainNotice);
 }
 installExtras();
+ // 江迎2号トンネル 気象警報・注意報パネル
+function installWarningPanel() {
+  const dashboard = document.querySelector(".dashboard");
+
+  const panel = document.createElement("section");
+  panel.className = "card warning-panel";
+  panel.id = "warningPanel";
+
+  panel.innerHTML = `
+    <h2>🚨 佐世保市 気象警報・注意報</h2>
+    <div id="warningContent" class="warning-message">
+      警報・注意報を確認中...
+    </div>
+    <div id="warningUpdated" class="warning-updated">
+      出典：気象庁
+    </div>
+  `;
+
+  dashboard.appendChild(panel);
+}
+
+installWarningPanel();
 // loadWeatherの実行結果を利用して降水注意表示を更新する
 const originalLoadWeather=loadWeather;
 loadWeather=async function(){
@@ -916,7 +1003,101 @@ setInterval(()=>{
  }
 },60*1000);
 loadWeather();
- 
+
+ // 気象警報・注意報の自動読み込み
+
+async function loadWarnings() {
+
+  const content = document.getElementById("warningContent");
+  const updated = document.getElementById("warningUpdated");
+
+  try {
+
+    const response = await fetch(
+      "./warning_emukae.json?t=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error("警報データ取得失敗");
+    }
+
+    const data = await response.json();
+
+    if (data.status !== "ok" ||
+        data.area_code !== "4220201" ||
+        !Array.isArray(data.alerts)) {
+      throw new Error("警報データ形式不正");
+    }
+
+    const fetched = Date.parse(data.fetched_at);
+
+    if (!Number.isFinite(fetched) ||
+        fetched > Date.now() + 5 * 60 * 1000 ||
+        Date.now() - fetched > 30 * 60 * 1000) {
+      throw new Error("警報データの更新停止");
+    }
+
+    content.replaceChildren();
+
+    if (data.alerts.length === 0) {
+
+      content.textContent =
+        "✅ 現在、発表中の警報・注意報はありません";
+
+      content.className =
+        "warning-message warning-normal";
+
+    } else {
+
+      content.className =
+        "warning-message warning-alert";
+
+      data.alerts.forEach(alert => {
+
+        const row = document.createElement("div");
+
+        row.textContent =
+          "⚠️ " + (alert.name || "警報・注意報（名称未確認）");
+
+        content.appendChild(row);
+
+      });
+
+    }
+
+    updated.textContent =
+      "出典：気象庁｜最終取得：" +
+      new Date(fetched).toLocaleString("ja-JP", {
+        timeZone: "Asia/Tokyo",
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+  } catch (error) {
+
+    content.textContent =
+      "⚠️ 警報・注意報の最新情報を確認できません";
+
+    content.className =
+      "warning-message warning-error";
+
+    updated.textContent =
+      "出典：気象庁｜取得状況を確認してください";
+
+    console.error(error);
+
+  }
+
+}
+
+// 初回読み込み
+loadWarnings();
+
+// 10分ごとに自動更新
+setInterval(loadWarnings, 10 * 60 * 1000);
 </script>
 </body>
 </html>

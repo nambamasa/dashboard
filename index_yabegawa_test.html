@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>長崎497号 江迎2号トンネル新設工事 気象・安全ダッシュボード</title>
+<title>令和４年度 九州自動車道（特定更新等）矢部川橋床版取替工事工事 気象・安全ダッシュボード</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -574,10 +574,10 @@ and (min-aspect-ratio:16/9) {
 <header>
  <div>
   <div class="project">
-   長崎497号 江迎2号トンネル新設工事
+   令和４年度 九州自動車道（特定更新等）矢部川橋床版取替工事
   </div>
   <div class="subtitle">
-   長崎県佐世保市｜気象・安全情報
+   福岡県みやま市｜気象・安全情報
   </div>
  </div>
  <div class="clock" id="clock">時刻取得中</div>
@@ -681,13 +681,13 @@ and (min-aspect-ratio:16/9) {
 <footer>
  気象データ：Open-Meteo｜
  15分ごとに自動更新｜
- 表示地点：長崎県佐世保市周辺
+ 表示地点：福岡県みやま市周辺
  <span id="updated"></span>
 </footer>
 
 <script>
-const latitude = 33.3116;
-const longitude = 129.6392;
+const latitude = 33.15;
+const longitude = 130.47;
 
 function updateClock(){
  const now=new Date();
@@ -1026,7 +1026,7 @@ function installWarningPanel() {
   panel.id = "warningPanel";
 
   panel.innerHTML = `
-    <h2>🚨 佐世保市 気象警報・注意報</h2>
+    <h2>🚨 みやま市 気象警報・注意報</h2>
     <div id="warningContent" class="warning-message">
       警報・注意報を確認中...
     </div>

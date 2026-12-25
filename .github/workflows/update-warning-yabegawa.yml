@@ -36,3 +36,5 @@ jobs:
             git commit -m 'Update Yabegawa warning data'
             git push
           fi
+
+          fi

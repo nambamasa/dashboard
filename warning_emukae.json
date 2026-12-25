@@ -1,0 +1,18 @@
+{
+  "status": "ok",
+  "area": "佐世保市（宇久地域を除く）",
+  "area_code": "4220201",
+  "source": "気象庁",
+  "source_url": "https://www.jma.go.jp/bosai/warning/data/r8/420000.json",
+  "fetched_at": "2026-12-25T01:17:15.531208+00:00",
+  "latest_report_at": "2026-12-25T08:04:00+09:00",
+  "alerts": [
+    {
+      "code": "15",
+      "name": "警報・注意報コード 15",
+      "status": "継続",
+      "data_type": "VPWW58"
+    }
+  ],
+  "note": "名称未照合のためコード表示。公式発表で種類を確認してください。"
+}

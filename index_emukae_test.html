@@ -502,6 +502,71 @@ and (min-aspect-ratio:16/9) {
     margin-top: 5px;
   }
 }
+ /* 江迎：警報パネルの全件表示対応 */
+
+@media screen and (min-width:1100px)
+and (min-aspect-ratio:16/9) {
+
+  .dashboard > .warning-panel {
+    grid-column: 1 / 5;
+    grid-row: 4;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .warning-panel h2 {
+    font-size: clamp(18px, 1.5vw, 25px);
+    margin: 0 0 5px;
+    flex-shrink: 0;
+  }
+
+  .warning-message {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+    align-content: start;
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    font-size: clamp(15px, 1.25vw, 21px);
+    line-height: 1.2;
+  }
+
+  .warning-item {
+    padding: 3px 8px;
+    border-radius: 5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .warning-special {
+    background: #683080;
+    color: #fff;
+  }
+
+  .warning-danger {
+    background: #92332e;
+    color: #fff;
+  }
+
+  .warning-caution {
+    background: #655019;
+    color: #ffe27a;
+  }
+
+  .warning-many {
+    font-size: clamp(12px, 1vw, 17px);
+    gap: 2px 6px;
+  }
+
+  .warning-updated {
+    flex-shrink: 0;
+    margin-top: 4px;
+    font-size: 11px;
+  }
+}
 </style>
 </head>
 <body>
@@ -1006,6 +1071,24 @@ loadWeather();
 
  // 気象警報・注意報の自動読み込み
 
+ // 気象庁の警報コードを表示名に変換
+function getWarningName(alert) {
+  const code = String(alert.code);
+  const type = alert.data_type;
+
+  const names = {
+    "VPWW56:29": "レベル2土砂災害注意報",
+    "VPWW58:15": "強風注意報",
+    "VPWW59:16": "波浪注意報",
+    "VPWW61:14": "雷注意報",
+    "VPWW61:20": "濃霧注意報",
+    "VPWW61:21": "乾燥注意報"
+  };
+
+  return names[type + ":" + code] ||
+    "警報・注意報（コード " + code + "）";
+}
+
 async function loadWarnings() {
 
   const content = document.getElementById("warningContent");
@@ -1055,14 +1138,33 @@ async function loadWarnings() {
 
       data.alerts.forEach(alert => {
 
-        const row = document.createElement("div");
+  const row = document.createElement("div");
+  row.className = "warning-item";
 
-        row.textContent =
-          "⚠️ " + (alert.name || "警報・注意報（名称未確認）");
+  const name = getWarningName(alert);
 
-        content.appendChild(row);
+  row.textContent = "⚠️ " + name;
 
-      });
+  if (name.includes("特別警報")) {
+    row.classList.add("warning-special");
+  } else if (
+    name.includes("危険警報") ||
+    name.includes("警報") && !name.includes("注意報")
+  ) {
+    row.classList.add("warning-danger");
+  } else {
+    row.classList.add("warning-caution");
+  }
+
+  content.appendChild(row);
+
+});
+
+// 件数に応じて文字サイズを調整
+content.classList.toggle(
+  "warning-many",
+  data.alerts.length >= 5
+);
 
     }
 

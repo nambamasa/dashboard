@@ -4,32 +4,14 @@
   "area_code": "4220201",
   "source": "気象庁",
   "source_url": "https://www.jma.go.jp/bosai/warning/data/r8/420000.json",
-  "fetched_at": "2026-12-26T22:53:26.674881+00:00",
-  "latest_report_at": "2026-12-27T04:27:00+09:00",
+  "fetched_at": "2026-12-26T23:28:20.213223+00:00",
+  "latest_report_at": "2026-12-27T08:14:00+09:00",
   "alerts": [
     {
-      "code": "13",
-      "name": "警報・注意報コード 13",
-      "status": "継続",
-      "data_type": "VPWW58"
-    },
-    {
-      "code": "12",
-      "name": "警報・注意報コード 12",
-      "status": "継続",
-      "data_type": "VPWW60"
-    },
-    {
-      "code": "14",
-      "name": "警報・注意報コード 14",
-      "status": "継続",
-      "data_type": "VPWW61"
-    },
-    {
-      "code": "26",
-      "name": "警報・注意報コード 26",
+      "code": "15",
+      "name": "警報・注意報コード 15",
       "status": "発表",
-      "data_type": "VPWW61"
+      "data_type": "VPWW58"
     }
   ],
   "note": "名称未照合のためコード表示。公式発表で種類を確認してください。"

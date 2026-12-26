@@ -4,7 +4,7 @@
   "area_code": "4220201",
   "source": "気象庁",
   "source_url": "https://www.jma.go.jp/bosai/warning/data/r8/420000.json",
-  "fetched_at": "2026-12-26T22:13:33.291299+00:00",
+  "fetched_at": "2026-12-26T22:53:26.674881+00:00",
   "latest_report_at": "2026-12-27T04:27:00+09:00",
   "alerts": [
     {

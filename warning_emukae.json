@@ -4,15 +4,8 @@
   "area_code": "4220201",
   "source": "気象庁",
   "source_url": "https://www.jma.go.jp/bosai/warning/data/r8/420000.json",
-  "fetched_at": "2026-12-27T00:51:52.603482+00:00",
-  "latest_report_at": "2026-12-27T08:14:00+09:00",
-  "alerts": [
-    {
-      "code": "15",
-      "name": "警報・注意報コード 15",
-      "status": "発表",
-      "data_type": "VPWW58"
-    }
-  ],
+  "fetched_at": "2026-12-27T01:45:06.910057+00:00",
+  "latest_report_at": "2026-12-27T10:11:00+09:00",
+  "alerts": [],
   "note": "名称未照合のためコード表示。公式発表で種類を確認してください。"
 }
